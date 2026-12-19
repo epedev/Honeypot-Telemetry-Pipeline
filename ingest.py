@@ -24,10 +24,10 @@ from log_schema import normalize_event, NormalizationError
 from db import get_connection, ensure_schema, insert_events
 
 # --- configuration -----------------------------------------------------
-SSH_KEY = os.path.expanduser("~/.ssh/azure_honeypot")
-REMOTE_USER = os.environ.get("HONEYPOT_SSH_USER", "azureuser")
-REMOTE_HOST = os.environ.get("HONEYPOT_VM_IP", "")  # set this
-REMOTE_LOG_PATH = "/opt/decoy-system/logs/decoy.log"
+SSH_KEY = os.path.expanduser(os.environ.get("HONEYPOT_SSH_KEY", ""))
+REMOTE_USER = os.environ.get("HONEYPOT_SSH_USER", "")
+REMOTE_HOST = os.environ.get("HONEYPOT_VM_IP", "")
+REMOTE_LOG_PATH = os.environ.get("HONEYPOT_REMOTE_LOG", "")
 
 LOCAL_DIR = os.path.dirname(os.path.abspath(__file__))
 LOCAL_LOG_COPY = os.path.join(LOCAL_DIR, "decoy.log")
@@ -36,8 +36,15 @@ QUARANTINE_FILE = os.path.join(LOCAL_DIR, "quarantine.jsonl")
 
 
 def pull_log() -> None:
-    if not REMOTE_HOST:
-        print("HONEYPOT_VM_IP not set, aborting.", file=sys.stderr)
+       required = {
+        "HONEYPOT_SSH_KEY": SSH_KEY,
+        "HONEYPOT_SSH_USER": REMOTE_USER,
+        "HONEYPOT_VM_IP": REMOTE_HOST,
+        "HONEYPOT_REMOTE_LOG": REMOTE_LOG_PATH,
+    }
+    missing = [name for name, value in required.items() if not value]
+    if missing:
+        print(f"Missing env vars: {', '.join(missing)}", file=sys.stderr)
         sys.exit(1)
 
     cmd = [
