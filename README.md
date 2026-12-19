@@ -1,4 +1,4 @@
-# Honeypot Intelligence Platform
+# Honeypot Telemetry Pipeline
 
 A small pipeline that pulls HTTP request logs from an internet-facing decoy web service, normalizes them, applies rule-based labels, stores them in Postgres, and displays them in Grafana.
 
